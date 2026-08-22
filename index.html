@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Sonic Day — Festival of the Sun</title>
+
+<meta name="theme-color" content="#06122c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sonic Day">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+
+<style>
+:root{
+  --blue:#0b54ff;
+  --blue2:#00a8ff;
+  --cyan:#7fe7ff;
+  --gold:#ffd83d;
+  --red:#e22037;
+  --dark:#02040a;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0; min-height:100%; background:#000; color:#fff;
+  font-family:Arial,Helvetica,sans-serif; overflow-x:hidden;
+}
+body{
+  min-height:100dvh;
+  background:
+    radial-gradient(circle at 50% 0%,rgba(43,113,255,.17),transparent 34%),
+    linear-gradient(#02030a,#000);
+}
+button{font:inherit}
+#app{position:relative; min-height:100dvh; overflow:hidden}
+.bg{
+  position:absolute; inset:0; pointer-events:none;
+  transition:background 1s ease,filter .7s ease;
+}
+.bg.festival{
+  background:
+    radial-gradient(circle at 50% 9%,rgba(255,211,85,.36),transparent 18%),
+    radial-gradient(circle at 15% 28%,rgba(255,148,78,.12),transparent 24%),
+    radial-gradient(circle at 85% 25%,rgba(47,144,255,.15),transparent 28%),
+    linear-gradient(180deg,#123773 0%,#07152e 46%,#02040b 100%);
+}
+.bg.danger{
+  background:
+    radial-gradient(circle at 50% 20%,rgba(182,0,33,.28),transparent 28%),
+    repeating-linear-gradient(90deg,rgba(255,0,49,.025) 0 2px,transparent 2px 6px),
+    linear-gradient(#160108,#020204 58%,#000);
+}
+.bg.sonic{
+  background:
+    radial-gradient(circle at 50% 25%,rgba(0,157,255,.36),transparent 30%),
+    linear-gradient(180deg,#08265d,#031024 55%,#000);
+}
+.bg.game{
+  background:
+    radial-gradient(circle at 50% 35%,rgba(255,0,35,.22),transparent 34%),
+    radial-gradient(circle at 25% 70%,rgba(0,122,255,.18),transparent 32%),
+    linear-gradient(180deg,#080c18,#02040a 65%,#000);
+}
+.rings{
+  position:absolute; inset:0; overflow:hidden; pointer-events:none; opacity:.22;
+}
+.ring{
+  position:absolute; width:34px; height:34px; border:5px solid var(--gold);
+  border-radius:50%; box-shadow:0 0 10px rgba(255,214,61,.45);
+  animation:floatRing 7s linear infinite;
+}
+@keyframes floatRing{
+  from{transform:translateY(110dvh) rotateY(0)}
+  to{transform:translateY(-120px) rotateY(360deg)}
+}
+.scanlines{
+  position:absolute; inset:0; pointer-events:none; opacity:.13;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.11) 4px);
+  mix-blend-mode:overlay;
+}
+.topbar{
+  position:absolute; z-index:30; left:0; right:0; top:0;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:calc(12px + env(safe-area-inset-top)) 14px 10px;
+}
+.brand{
+  font-weight:1000; font-style:italic; letter-spacing:-.04em;
+  text-transform:uppercase; font-size:.92rem;
+}
+.brand span{color:var(--cyan)}
+.sound{
+  width:44px;height:44px;border-radius:50%;color:#fff;cursor:pointer;
+  border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.4);
+}
+.progress{
+  position:absolute; z-index:31; top:0; left:0; height:3px; width:0%;
+  background:linear-gradient(90deg,var(--cyan),var(--blue),var(--gold));
+  transition:width .8s ease;
+}
+.screen{
+  position:absolute; inset:0; z-index:5; display:flex; align-items:center;
+  justify-content:center; padding:78px 22px 38px; opacity:0; pointer-events:none;
+  transform:translateY(8px); transition:opacity .65s ease, transform .65s ease;
+}
+.screen.active{opacity:1; pointer-events:auto; transform:none}
+.wrap{width:min(820px,100%); text-align:center}
+.eyebrow{
+  font-size:.7rem; letter-spacing:.26em; text-transform:uppercase;
+  color:rgba(255,255,255,.62); font-weight:800;
+}
+.hero{
+  margin:10px 0 0; font-size:clamp(3rem,13vw,7.4rem); line-height:.82;
+  font-style:italic; font-weight:1000; letter-spacing:-.065em;
+  text-transform:uppercase; text-shadow:0 0 18px rgba(31,118,255,.72),0 0 48px rgba(0,70,255,.35);
+}
+.hero .sun{color:var(--gold); text-shadow:0 0 22px rgba(255,198,43,.7)}
+.sub{
+  margin-top:20px; color:var(--gold); font-weight:900;
+  letter-spacing:.28em; font-size:clamp(.86rem,3vw,1.25rem)
+}
+.card{
+  margin:0 auto; width:min(690px,100%); text-align:left;
+  padding:26px 24px; border:1px solid rgba(134,192,255,.25);
+  border-left:4px solid var(--blue2);
+  background:linear-gradient(135deg,rgba(11,27,58,.94),rgba(2,7,17,.92));
+  box-shadow:0 20px 55px rgba(0,0,0,.3);
+}
+.card.danger{
+  border-color:rgba(255,78,101,.24); border-left-color:var(--red);
+  background:linear-gradient(135deg,rgba(51,3,12,.94),rgba(7,1,3,.94));
+}
+.chapter{
+  color:var(--cyan); font-size:.72rem; letter-spacing:.22em;
+  font-weight:900; text-transform:uppercase; margin-bottom:10px;
+}
+.card.danger .chapter{color:#ff788b}
+.card h2{margin:0 0 14px;font-size:clamp(1.55rem,6vw,2.6rem);letter-spacing:-.03em}
+.card p{
+  margin:0; color:#eaf2ff; line-height:1.66; font-size:clamp(1rem,3.6vw,1.18rem);
+}
+.card p+p{margin-top:14px}
+.dialogue{
+  margin-top:20px; padding:16px 18px; background:rgba(0,0,0,.28);
+  border-left:3px solid var(--gold); font-style:italic; line-height:1.45;
+}
+.speaker{
+  display:block; margin-top:8px; font-style:normal; font-size:.68rem;
+  letter-spacing:.2em; font-weight:900; color:var(--gold)
+}
+.next,.primary{
+  margin-top:24px; min-height:48px; padding:13px 24px; border-radius:999px;
+  text-transform:uppercase; letter-spacing:.16em; font-size:.79rem;
+  font-weight:1000; color:white; cursor:pointer;
+}
+.next{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22)}
+.primary{
+  border:0; background:linear-gradient(180deg,#2389ff,#0a45e8);
+  box-shadow:0 0 28px rgba(0,101,255,.45)
+}
+.next:active,.primary:active{transform:scale(.97)}
+.cut-index{
+  display:flex; justify-content:center; gap:7px; margin:20px 0 0;
+}
+.cut-index span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18)}
+.cut-index span.on{background:var(--gold);box-shadow:0 0 10px rgba(255,216,61,.5)}
+.glitchText{
+  color:#ff314c;text-shadow:3px 0 #3fe2ff,-3px 0 #ff003c,0 0 25px rgba(255,0,51,.65)
+}
+.glitch{animation:glitch .14s steps(2,end) 7}
+@keyframes glitch{
+  0%{transform:translate(0)}20%{transform:translate(-6px,2px)}
+  40%{transform:translate(7px,-2px)}60%{transform:translate(-4px,-1px)}
+  80%{transform:translate(5px,2px)}100%{transform:translate(0)}
+}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:100}
+.flash.hit{animation:flash .45s ease}
+@keyframes flash{0%{opacity:0}12%{opacity:1}35%{opacity:.12}60%{opacity:.6}100%{opacity:0}}
+
+.gamebox{
+  width:min(760px,100%); margin:auto; padding:20px 18px 24px;
+  background:rgba(3,9,22,.86); border:1px solid rgba(116,192,255,.22);
+}
+.gametitle{
+  font-size:clamp(1.7rem,7vw,3.2rem);font-weight:1000;font-style:italic;text-transform:uppercase
+}
+.gamehint{margin:8px auto 15px;color:#dbe9ff;line-height:1.5;max-width:620px}
+.meter{
+  height:18px;border-radius:999px;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.15);overflow:hidden;margin:12px 0 8px
+}
+.meterfill{
+  width:0%;height:100%;background:linear-gradient(90deg,#00b4ff,#2a70ff,#ffd93e);
+  transition:width .2s ease;
+}
+.percent{font-weight:1000;color:var(--gold);letter-spacing:.12em}
+.arena{
+  position:relative; height:min(60vw,380px); min-height:270px; margin-top:16px;
+  overflow:hidden; border-radius:14px; border:1px solid rgba(255,255,255,.15);
+  background:
+    radial-gradient(circle at 50% 28%,rgba(240,21,43,.18),transparent 28%),
+    linear-gradient(to top,rgba(18,31,54,.95) 0 19%,transparent 19%),
+    linear-gradient(#071225,#02050b);
+  touch-action:manipulation;
+}
+.cityline{
+  position:absolute;left:0;right:0;bottom:19%;height:45%;
+  background:
+    linear-gradient(90deg,
+      transparent 0 4%,
+      rgba(77,104,145,.32) 4% 10%,
+      transparent 10% 14%,
+      rgba(77,104,145,.26) 14% 25%,
+      transparent 25% 34%,
+      rgba(77,104,145,.28) 34% 47%,
+      transparent 47% 55%,
+      rgba(77,104,145,.25) 55% 66%,
+      transparent 66% 72%,
+      rgba(77,104,145,.32) 72% 89%,
+      transparent 89%);
+  opacity:.6;
+}
+.eggmanTarget{
+  position:absolute;
+  width:92px;height:92px;
+  border-radius:50%;
+  border:4px solid #ff304d;
+  background:
+    radial-gradient(circle at 50% 40%,#f4c49c 0 18%,transparent 19%),
+    radial-gradient(ellipse at 50% 55%,#df182d 0 35%,#78101f 65%,#23030a 100%);
+  box-shadow:0 0 30px rgba(255,30,65,.6);
+  cursor:crosshair;
+  transition:left .28s ease,top .28s ease,transform .12s ease;
+  z-index:3;
+}
+.eggmanTarget::before{
+  content:"EGGMAN";
+  position:absolute;left:50%;top:104%;transform:translateX(-50%);
+  color:#ff93a2;font-size:.58rem;font-weight:1000;letter-spacing:.14em;
+}
+.eggmanTarget.hit{animation:hit .22s ease}
+@keyframes hit{50%{transform:scale(.82) rotate(-8deg);filter:brightness(2)}}
+.crosshair{
+  position:absolute;width:48px;height:48px;border:2px solid rgba(126,231,255,.9);
+  border-radius:50%;pointer-events:none;opacity:0;z-index:4;
+}
+.crosshair::before,.crosshair::after{
+  content:"";position:absolute;background:#7fe7ff;
+}
+.crosshair::before{width:2px;height:64px;left:21px;top:-10px}
+.crosshair::after{height:2px;width:64px;left:-10px;top:21px}
+.crosshair.show{animation:cross .3s ease}
+@keyframes cross{0%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(.7)}}
+.hitmsg{
+  position:absolute;color:#ffd83d;font-size:1.1rem;font-weight:1000;
+  pointer-events:none;animation:pop .6s ease forwards;z-index:6;
+}
+@keyframes pop{to{opacity:0;transform:translateY(-50px) scale(1.3)}}
+.missionPanel{
+  width:min(760px,100%); margin:auto; padding:30px 15px;
+  border-top:2px solid rgba(115,210,255,.85); border-bottom:2px solid rgba(115,210,255,.85);
+  background:linear-gradient(90deg,transparent,rgba(0,89,255,.16),transparent)
+}
+.episode{
+  font-size:clamp(2.2rem,9vw,5rem);font-weight:1000;font-style:italic;
+  letter-spacing:-.05em;text-transform:uppercase
+}
+.coords{
+  margin:26px auto 0;padding:18px 16px;width:min(520px,100%);
+  border:1px solid rgba(126,231,255,.35);
+  background:rgba(0,45,105,.22);
+  font-size:clamp(1.25rem,5vw,2rem);
+  font-family:Consolas,monospace;
+  font-weight:900;letter-spacing:.04em;color:#aeeeff;
+}
+.coordLabel{
+  font-size:.68rem;letter-spacing:.22em;color:rgba(255,255,255,.55);
+  margin-bottom:8px;
+}
+.routeText{
+  margin:18px auto 0;max-width:560px;color:#eaf3ff;line-height:1.55;
+}
+@media (max-width:420px){
+  .card{padding:22px 18px}
+  .screen{padding-left:16px;padding-right:16px}
+  .eggmanTarget{width:80px;height:80px}
+}
+
+.health-pip{
+  width:22px;height:8px;border-radius:999px;
+  background:#ff304d;box-shadow:0 0 9px rgba(255,48,77,.45);
+  transition:opacity .18s ease,transform .18s ease;
+}
+.health-pip.off{opacity:.14;transform:scale(.76)}
+.sonicOrb{
+  position:absolute;
+  width:58px;height:58px;border-radius:50%;
+  left:8%;bottom:20%;
+  opacity:0;
+  z-index:5;
+  background:
+    radial-gradient(circle at 38% 34%,#dff9ff 0 7%,transparent 8%),
+    radial-gradient(circle,#2cc7ff 0 18%,#0875ff 34%,#003dba 58%,#001f74 73%);
+  box-shadow:
+    0 0 14px #8beeff,
+    0 0 30px rgba(0,122,255,.9),
+    0 0 54px rgba(0,79,255,.55);
+  pointer-events:none;
+}
+.sonicOrb.attack{
+  opacity:1;
+  animation:homingAttack .32s cubic-bezier(.15,.7,.3,1) forwards;
+}
+@keyframes homingAttack{
+  0%{transform:translate(0,0) scale(.8) rotate(0deg);filter:blur(0)}
+  55%{transform:translate(var(--dx),var(--dy)) scale(1.15) rotate(420deg);filter:blur(.8px)}
+  78%{transform:translate(var(--dx),var(--dy)) scale(.7) rotate(620deg);filter:brightness(2)}
+  100%{transform:translate(0,0) scale(.8) rotate(900deg);opacity:0}
+}
+.speedLines{
+  position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:
+    repeating-linear-gradient(165deg,
+      transparent 0 18px,
+      rgba(79,203,255,.12) 19px 21px,
+      transparent 22px 38px);
+  transform:scale(1.25);
+}
+.speedLines.on{animation:speedFlash .34s ease}
+@keyframes speedFlash{
+  0%{opacity:0}
+  30%{opacity:1}
+  100%{opacity:0}
+}
+.finalBlast{
+  position:absolute;inset:0;pointer-events:none;z-index:50;
+  background:white;opacity:0
+}
+.finalBlast.on{animation:finalBlast .9s ease forwards}
+@keyframes finalBlast{
+  0%{opacity:0}
+  10%{opacity:1}
+  28%{opacity:.35}
+  48%{opacity:.95}
+  100%{opacity:0}
+}
+
+
+.bossTimer{
+  margin-top:10px;
+  font-size:.78rem;
+  letter-spacing:.16em;
+  font-weight:900;
+  color:#bfeaff;
+}
+.failOverlay{
+  position:absolute;
+  inset:0;
+  z-index:20;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  background:rgba(0,0,0,.84);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .35s ease;
+}
+.failOverlay.show{
+  opacity:1;
+  pointer-events:auto;
+}
+.failCard{
+  width:min(520px,100%);
+  padding:28px 22px;
+  text-align:center;
+  border:1px solid rgba(255,82,104,.28);
+  background:linear-gradient(180deg,rgba(42,4,10,.96),rgba(9,2,4,.96));
+  box-shadow:0 0 34px rgba(255,0,44,.14);
+}
+.failTitle{
+  margin:0;
+  font-size:clamp(2rem,8vw,3.8rem);
+  font-weight:1000;
+  font-style:italic;
+  letter-spacing:-.04em;
+  color:#ff637a;
+  text-transform:uppercase;
+}
+.failText{
+  margin:12px auto 0;
+  max-width:420px;
+  line-height:1.55;
+  color:#f6dce1;
+}
+
+
+/* ---------- MOBILE / PWA ENHANCEMENTS ---------- */
+html{
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  touch-action:manipulation;
+}
+body{
+  overscroll-behavior-y:none;
+  -webkit-tap-highlight-color:transparent;
+}
+button{
+  min-width:44px;
+  min-height:44px;
+  -webkit-touch-callout:none;
+  user-select:none;
+}
+button:focus-visible{
+  outline:3px solid #9cecff;
+  outline-offset:3px;
+}
+#app{
+  min-height:100dvh;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.installBtn{
+  display:none;
+  position:absolute;
+  z-index:35;
+  right:64px;
+  top:calc(12px + env(safe-area-inset-top));
+  min-height:44px;
+  padding:0 14px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.2);
+  background:rgba(0,0,0,.42);
+  color:#fff;
+  font-weight:900;
+  font-size:.68rem;
+  letter-spacing:.08em;
+  backdrop-filter:blur(8px);
+}
+.installBtn.show{display:block}
+.toast{
+  position:absolute;
+  z-index:120;
+  left:50%;
+  bottom:calc(18px + env(safe-area-inset-bottom));
+  transform:translate(-50%,20px);
+  width:min(92%,520px);
+  padding:12px 16px;
+  border-radius:14px;
+  background:rgba(1,7,18,.92);
+  border:1px solid rgba(123,218,255,.28);
+  color:#eaf7ff;
+  text-align:center;
+  font-size:.82rem;
+  line-height:1.4;
+  opacity:0;
+  pointer-events:none;
+  transition:.3s ease;
+  box-shadow:0 12px 34px rgba(0,0,0,.35);
+}
+.toast.show{
+  opacity:1;
+  transform:translate(-50%,0);
+}
+.rotateNote{
+  display:none;
+  position:absolute;
+  z-index:110;
+  inset:0;
+  background:#02040a;
+  color:white;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:28px;
+}
+.rotateNote strong{
+  display:block;
+  font-size:1.4rem;
+  color:#74dfff;
+  margin-bottom:8px;
+}
+.appFooter{
+  position:absolute;
+  z-index:25;
+  left:12px;
+  bottom:calc(8px + env(safe-area-inset-bottom));
+  font-size:.56rem;
+  letter-spacing:.12em;
+  color:rgba(255,255,255,.32);
+  pointer-events:none;
+}
+@media (max-width:520px){
+  .topbar{
+    padding-left:10px;
+    padding-right:10px;
+  }
+  .brand{font-size:.72rem}
+  .screen{
+    padding-top:calc(72px + env(safe-area-inset-top));
+    padding-bottom:calc(32px + env(safe-area-inset-bottom));
+  }
+  .card{
+    border-radius:0 14px 14px 0;
+  }
+  .next,.primary{
+    width:min(100%,340px);
+  }
+  .gamebox{
+    padding:18px 12px 20px;
+    border-radius:14px;
+  }
+  .arena{
+    min-height:290px;
+    height:56dvh;
+    max-height:460px;
+  }
+  .eggmanTarget{
+    width:86px;
+    height:86px;
+  }
+  .coords{
+    font-size:clamp(1.05rem,5.6vw,1.7rem);
+    word-break:break-word;
+  }
+}
+@media (max-width:350px){
+  .brand span{display:none}
+  .installBtn{right:58px;padding:0 10px;font-size:.6rem}
+  .hero{font-size:clamp(2.6rem,15vw,5rem)}
+  .card p{font-size:.96rem}
+}
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  .rotateNote{display:flex}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bg festival" id="bg"></div>
+  <div class="rings" aria-hidden="true">
+    <span class="ring" style="left:7%;animation-delay:-1s"></span>
+    <span class="ring" style="left:24%;animation-delay:-4s;transform:scale(.7)"></span>
+    <span class="ring" style="left:68%;animation-delay:-2.5s"></span>
+    <span class="ring" style="left:86%;animation-delay:-5.8s;transform:scale(.8)"></span>
+  </div>
+  <div class="scanlines"></div>
+  <div class="flash" id="flash"></div>
+  <div class="progress" id="progress"></div>
+
+  <div class="topbar">
+    <div class="brand">SONIC <span>// SOLEANNA ARCHIVE</span></div>
+    <button class="installBtn" id="installBtn" type="button">ADD TO HOME</button>
+    <button class="sound" id="soundBtn" type="button" aria-label="Toggle sound">🔊</button>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="rotateNote">
+    <div>
+      <strong>ROTATE YOUR PHONE</strong>
+      Portrait mode gives the best experience.
+    </div>
+  </div>
+  <div class="appFooter">SONIC DAY // MOBILE BUILD 2</div>
+
+  <section class="screen active" data-bg="festival" id="s0">
+    <div class="wrap">
+      <div class="eyebrow">Kingdom of Soleanna</div>
+      <h1 class="hero">Festival<br><span class="sun">of the Sun</span></h1>
+      <div class="sub">PROLOGUE</div>
+      <button class="primary" id="startBtn" type="button">START</button>
+    </div>
+  </section>
+
+  <section class="screen" data-bg="festival" id="s1">
+    <div class="wrap">
+      <div class="card">
+        <div class="chapter">Cutscene 01 // Evening in Soleanna</div>
+        <h2>The festival begins.</h2>
+        <p>Soleanna celebrates the Festival of the Sun. Citizens gather around the ceremonial flame while Princess Elise oversees the ritual honoring Solaris, the kingdom's ancient sun god.</p>
+        <p>For Elise, the ceremony carries a hidden burden. The secret entrusted to her is tied to the Flames of Disaster.</p>
+      </div>
+      <div class="cut-index"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+      <button class="next" type="button" data-next="2">CONTINUE</button>
+    </div>
+  </section>
+
+  <section class="screen" data-bg="festival" id="s2">
+    <div class="wrap">
+      <div class="card">
+        <div class="chapter">Cutscene 02 // The ceremony</div>
+        <h2>The celebration is interrupted.</h2>
+        <p>Machines descend over Soleanna. The festival turns to panic as Dr. Eggman arrives with one objective: take Princess Elise and seize the power he believes is hidden within her.</p>
+      </div>
+      <div class="cut-index"><span></span><span class="on"></span><span></span><span></span><span></span></div>
+      <button class="next" type="button" id="eggmanCue">CONTINUE</button>
+    </div>
+  </section>
+
+  <section class="screen" data-bg="danger" id="s3">
+    <div class="wrap">
+      <div class="card danger" id="eggCard">
+        <div class="chapter">Intruder Detected</div>
+        <h2 class="glitchText">DR. EGGMAN</h2>
+        <p>Eggman's machines surround the ceremony. Elise has nowhere to run.</p>
+        <div class="dialogue">
+          “A pleasure to meet you at last, Princess of Soleanna.”
+          <span class="speaker">DR. EGGMAN</span>
+        </div>
+      </div>
+      <div class="cut-index"><span></span><span></span><span class="on"></span><span></span><span></span></div>
+      <button class="next" type="button" data-next="4">CONTINUE</button>
+    </div>
+  </section>
+
+  <section class="screen" data-bg="sonic" id="s4">
+    <div class="wrap">
+      <div class="card">
+        <div class="chapter">Cutscene 04 // Sonic appears</div>
+        <h2>The rescue begins.</h2>
+        <p>Sonic races into the plaza and attacks Eggman's forces. For a moment he gets Elise out of danger, but Eggman refuses to give up the pursuit.</p>
+        <p>Before Sonic can end the confrontation, Eggman pulls away and prepares to escape with Elise.</p>
+      </div>
+      <div class="cut-index"><span></span><span></span><span></span><span class="on"></span><span></span></div>
+      <button class="next" type="button" data-next="5">CONTINUE</button>
+    </div>
+  </section>
+
+  <section class="screen" data-bg="danger" id="s5">
+    <div class="wrap">
+      <div class="card danger">
+        <div class="chapter">Cutscene 05 // Stop Eggman</div>
+        <h2>One opening remains.</h2>
+        <p>Eggman is still within range. Sonic has only a few seconds to strike before the Egg Carrier escapes Soleanna.</p>
+        <p>Land enough hits to force Eggman back and recover his flight trajectory.</p>
+      </div>
+      <button class="primary" type="button" data-next="6">ENGAGE EGGMAN</button>
+    </div>
+  </section>
+
+  <section class="screen" data-bg="game" id="s6">
+    <div class="wrap">
+      <div class="gamebox">
+        <div class="eyebrow">Boss Encounter</div>
+        <div class="gametitle">Hit Dr. Eggman</div>
+        <div class="gamehint">Eggman will keep changing position. Tap him before he escapes. Reach <strong>100%</strong> to force him to retreat.</div>
+
+        <div class="meter"><div class="meterfill" id="meterFill"></div></div>
+        <div class="percent" id="percent">0% DAMAGE</div>
+        <div class="bossTimer" id="bossTimer">TIME: 20.0</div>
+        <div id="healthPips" style="display:flex;gap:7px;justify-content:center;margin:12px 0"></div>
+
+        <div class="arena" id="arena">
+          <div class="cityline"></div>
+          <div class="speedLines" id="speedLines"></div>
+          <div class="sonicOrb" id="sonicOrb" aria-hidden="true"></div>
+          <button class="eggmanTarget" id="eggmanTarget" type="button" aria-label="Homing attack Eggman"></button>
+          <div class="crosshair" id="crosshair"></div>
+          <div class="finalBlast" id="finalBlast"></div>
+          <div class="failOverlay" id="failOverlay">
+            <div class="failCard">
+              <h3 class="failTitle">Too Slow...</h3>
+              <p class="failText">Eggman escaped before Sonic could stop him.</p>
+              <button class="primary" id="retryBoss" type="button">TRY AGAIN</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+<section class="screen" data-bg="sonic" id="s7">
+    <div class="wrap">
+      <div class="missionPanel">
+        <div class="eyebrow">Trajectory Recovered</div>
+        <div class="episode">MISSION 01<br>UNLOCKED</div>
+        <div class="sub">PURSUE THE EGG CARRIER</div>
+
+        <div class="coords">
+          <div class="coordLabel">NAVIGATION COORDINATES</div>
+          40.987654, 29.123456
+        </div>
+
+        <p class="routeText">
+          Egg Carrier flight data recovered.<br>
+          Proceed to these coordinates to continue the pursuit.
+        </p>
+
+        <button class="primary" type="button" id="revealMission">CONTINUE</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-bg="sonic" id="s8">
+    <div class="wrap">
+      <div class="eyebrow">Sonic Episode // Mission 01</div>
+      <h2 class="hero" style="font-size:clamp(2.7rem,11vw,6.4rem)">WAVE<br>OCEAN</h2>
+      <div class="sub">DESTINATION SET</div>
+      <p style="margin-top:28px;color:#d9eaff">Go to the coordinates and find the next QR code.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+
+  /* MOBILE / PWA */
+  const toast=document.getElementById('toast');
+  const installBtn=document.getElementById('installBtn');
+  let deferredInstallPrompt=null;
+
+  function buzz(pattern=20){
+    if('vibrate' in navigator){
+      try{navigator.vibrate(pattern)}catch(e){}
+    }
+  }
+
+  function showToast(message,ms=1800){
+    toast.textContent=message;
+    toast.classList.add('show');
+    clearTimeout(showToast._timer);
+    showToast._timer=setTimeout(()=>toast.classList.remove('show'),ms);
+  }
+
+  window.addEventListener('beforeinstallprompt',(event)=>{
+    event.preventDefault();
+    deferredInstallPrompt=event;
+    installBtn.classList.add('show');
+  });
+
+  installBtn.addEventListener('click',async()=>{
+    if(!deferredInstallPrompt){
+      showToast('Use your browser menu and choose “Add to Home Screen”.',2600);
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    try{
+      await deferredInstallPrompt.userChoice;
+    }catch(e){}
+    deferredInstallPrompt=null;
+    installBtn.classList.remove('show');
+  });
+
+  window.addEventListener('appinstalled',()=>{
+    installBtn.classList.remove('show');
+    showToast('Sonic Day added to your home screen.',2200);
+  });
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',()=>{
+      navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'})
+        .then(reg => reg.update())
+        .catch(()=>{});
+    });
+  }
+
+  const savedStage=localStorage.getItem('sonicDay.stage1Complete');
+  if(savedStage==='true'){
+    showToast('Stage 1 progress detected on this device.',2200);
+  }
+
+  const screens=[...document.querySelectorAll('.screen')];
+  const bg=document.getElementById('bg');
+  const progress=document.getElementById('progress');
+  const flash=document.getElementById('flash');
+  let current=0;
+
+  /* AUDIO */
+  let ctx=null, master=null, musicGain=null, sfxGain=null, timer=null, muted=false, scene='festival', beat=0;
+  const AC=window.AudioContext||window.webkitAudioContext;
+
+  function initAudio(){
+    if(!ctx){
+      ctx=new AC();
+      master=ctx.createGain();musicGain=ctx.createGain();sfxGain=ctx.createGain();
+      master.gain.value=.78;musicGain.gain.value=.18;sfxGain.gain.value=.34;
+      musicGain.connect(master);sfxGain.connect(master);master.connect(ctx.destination);
+    }
+    if(ctx.state==='suspended')ctx.resume();
+  }
+  function tone(freq,t,dur,type='sine',vol=.06,dest='music'){
+    if(!ctx)return;
+    const o=ctx.createOscillator(),g=ctx.createGain(),target=dest==='music'?musicGain:sfxGain;
+    o.type=type;o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(target);o.start(t);o.stop(t+dur+.03);
+  }
+  function noise(dur=.12,vol=.12){
+    if(!ctx)return;
+    const n=Math.floor(ctx.sampleRate*dur),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+    const s=ctx.createBufferSource(),g=ctx.createGain();
+    s.buffer=b;g.gain.value=vol;s.connect(g);g.connect(sfxGain);s.start();
+  }
+  function sfx(type){
+    initAudio();const t=ctx.currentTime;
+    if(type==='confirm'){tone(523,t,.07,'square',.10,'sfx');tone(659,t+.06,.08,'square',.08,'sfx')}
+    if(type==='glitch'){noise(.17,.18);tone(84,t,.16,'sawtooth',.12,'sfx');tone(59,t+.05,.18,'square',.08,'sfx')}
+    if(type==='hit'){buzz([18,24,18]);noise(.08,.08);tone(165,t,.08,'square',.12,'sfx');tone(247,t+.04,.07,'square',.08,'sfx')}
+    if(type==='unlock'){buzz([40,40,80]);[523,659,784,1046].forEach((f,i)=>tone(f,t+i*.08,.15,'square',.10,'sfx'))}
+    if(type==='fail'){
+      buzz([90,55,90]);
+      tone(392,t,.18,'triangle',.10,'sfx');
+      tone(330,t+.16,.20,'triangle',.09,'sfx');
+      tone(261.63,t+.34,.34,'sine',.10,'sfx');
+      noise(.10,.04);
+    }
+  }
+  function stopMusic(){if(timer){clearInterval(timer);timer=null}}
+  function setSceneMusic(name){
+    initAudio();scene=name;stopMusic();beat=0;
+    const fest=[523,659,784,659,587,698,784,880,659,784,988,880];
+    const sonic=[659,784,988,1046,988,880,784,659,784,880,1046,1175,988,880,784,659];
+    const dark=[110,98,82,73,98,65,82,55];
+    function tick(){
+      if(!ctx||muted)return;
+      const t=ctx.currentTime+.02;
+      if(scene==='festival'){
+        const f=fest[beat%fest.length];tone(f,t,.28,'triangle',.036);if(beat%3===0)tone(f/2,t,.34,'sine',.024);
+      }else if(scene==='danger'){
+        const f=dark[beat%dark.length];tone(f,t,.36,'sawtooth',.045);if(beat%2===0)tone(f*2,t,.15,'square',.017);
+      }else{
+        const f=sonic[beat%sonic.length];tone(f,t,.11,'square',.044);if(beat%2===0)tone(164.8+(beat%4)*18,t,.15,'triangle',.038);
+      }
+      beat++;
+    }
+    tick();
+    timer=setInterval(tick,scene==='danger'?300:scene==='festival'?255:145);
+  }
+
+  document.getElementById('soundBtn').addEventListener('click',()=>{
+    initAudio();muted=!muted;
+    document.getElementById('soundBtn').textContent=muted?'🔇':'🔊';
+    if(muted){master.gain.setTargetAtTime(.0001,ctx.currentTime,.03);stopMusic()}
+    else{master.gain.setTargetAtTime(.78,ctx.currentTime,.03);setSceneMusic(scene)}
+  });
+
+  function doFlash(){
+    flash.classList.remove('hit');void flash.offsetWidth;flash.classList.add('hit');
+  }
+  function show(n,special=''){
+    screens[current].classList.remove('active');
+    current=n;
+    const target=screens[current];
+    const mode=target.dataset.bg||'festival';
+    bg.className='bg '+mode;
+    target.classList.add('active');
+    progress.style.width=(current/(screens.length-1)*100)+'%';
+
+    const desired=mode==='festival'?'festival':mode==='danger'?'danger':'sonic';
+    if(scene!==desired)setSceneMusic(desired);
+
+    if(special==='eggman'){
+      doFlash();sfx('glitch');
+      const ec=document.getElementById('eggCard');
+      ec.classList.remove('glitch');void ec.offsetWidth;ec.classList.add('glitch');
+    }else{sfx('confirm')}
+
+  }
+
+  document.getElementById('startBtn').addEventListener('click',()=>{
+    initAudio();setSceneMusic('festival');show(1);
+  });
+  document.querySelectorAll('[data-next]').forEach(btn=>{
+    btn.addEventListener('click',()=>show(Number(btn.dataset.next)));
+  });
+  document.getElementById('eggmanCue').addEventListener('click',()=>show(3,'eggman'));
+
+  /* EGGMAN BOSS MINI-GAME */
+  const arena=document.getElementById('arena');
+  const target=document.getElementById('eggmanTarget');
+  const meter=document.getElementById('meterFill');
+  const percent=document.getElementById('percent');
+  const cross=document.getElementById('crosshair');
+  const orb=document.getElementById('sonicOrb');
+  const speedLines=document.getElementById('speedLines');
+  const finalBlast=document.getElementById('finalBlast');
+  const healthPips=document.getElementById('healthPips');
+
+  const requiredHits=8;
+  const bossDuration=20;
+  let hits=0, gameDone=false, autoMoveTimer=null, countdownTimer=null, timeLeft=bossDuration;
+  const bossTimer=document.getElementById('bossTimer');
+  const failOverlay=document.getElementById('failOverlay');
+  const retryBoss=document.getElementById('retryBoss');
+
+  for(let i=0;i<requiredHits;i++){
+    const p=document.createElement('span');
+    p.className='health-pip';
+    healthPips.appendChild(p);
+  }
+
+  function updateBossTimer(){
+    bossTimer.textContent='TIME: '+Math.max(0,timeLeft).toFixed(1);
+  }
+
+  function stopBossTimers(){
+    if(autoMoveTimer){clearTimeout(autoMoveTimer);autoMoveTimer=null}
+    if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null}
+  }
+
+  function failBoss(){
+    if(gameDone)return;
+    gameDone=true;
+    stopBossTimers();
+    target.style.pointerEvents='none';
+    sfx('fail');
+    failOverlay.classList.add('show');
+  }
+
+  function startCountdown(){
+    if(countdownTimer)clearInterval(countdownTimer);
+    timeLeft=bossDuration;
+    updateBossTimer();
+    countdownTimer=setInterval(()=>{
+      if(gameDone)return;
+      timeLeft-=0.1;
+      updateBossTimer();
+      if(timeLeft<=0){
+        timeLeft=0;
+        updateBossTimer();
+        failBoss();
+      }
+    },100);
+  }
+
+  function resetBoss(){
+    stopBossTimers();
+    hits=0;
+    gameDone=false;
+    timeLeft=bossDuration;
+    meter.style.width='0%';
+    percent.textContent='0% DAMAGE';
+    updateBossTimer();
+    failOverlay.classList.remove('show');
+    target.style.pointerEvents='auto';
+    target.style.opacity='1';
+    [...healthPips.children].forEach(p=>p.classList.remove('off'));
+    randomizeTarget();
+    startCountdown();
+  }
+
+  function randomizeTarget(){
+    const speed=Math.max(260,620-hits*45);
+    target.style.left=(5+Math.random()*78)+'%';
+    target.style.top=(9+Math.random()*61)+'%';
+
+    if(autoMoveTimer)clearTimeout(autoMoveTimer);
+    if(!gameDone){
+      autoMoveTimer=setTimeout(()=>{
+        target.style.left=(5+Math.random()*78)+'%';
+        target.style.top=(9+Math.random()*61)+'%';
+        randomizeTarget();
+      },speed+420);
+    }
+  }
+  randomizeTarget();
+  startCountdown();
+
+  function homingAttackToTarget(){
+    const ar=arena.getBoundingClientRect();
+    const tr=target.getBoundingClientRect();
+    const or=orb.getBoundingClientRect();
+
+    const startX=or.left-ar.left+or.width/2;
+    const startY=or.top-ar.top+or.height/2;
+    const endX=tr.left-ar.left+tr.width/2;
+    const endY=tr.top-ar.top+tr.height/2;
+
+    orb.style.setProperty('--dx',(endX-startX)+'px');
+    orb.style.setProperty('--dy',(endY-startY)+'px');
+
+    orb.classList.remove('attack');
+    speedLines.classList.remove('on');
+    void orb.offsetWidth;
+    orb.classList.add('attack');
+    speedLines.classList.add('on');
+  }
+
+  target.addEventListener('click',(e)=>{
+    if(gameDone)return;
+
+    homingAttackToTarget();
+
+    setTimeout(()=>{
+      hits++;
+      sfx('hit');
+
+      target.classList.remove('hit');
+      void target.offsetWidth;
+      target.classList.add('hit');
+
+      const ar=arena.getBoundingClientRect();
+      cross.style.left=(e.clientX-ar.left-24)+'px';
+      cross.style.top=(e.clientY-ar.top-24)+'px';
+      cross.classList.remove('show');
+      void cross.offsetWidth;
+      cross.classList.add('show');
+
+      const pop=document.createElement('div');
+      pop.className='hitmsg';
+      pop.textContent=hits===requiredHits?'FINAL HIT!':'HOMING ATTACK!';
+      pop.style.left=Math.max(10,e.clientX-ar.left-48)+'px';
+      pop.style.top=Math.max(10,e.clientY-ar.top-10)+'px';
+      arena.appendChild(pop);
+      setTimeout(()=>pop.remove(),650);
+
+      const pct=Math.min(100,Math.round(hits/requiredHits*100));
+      meter.style.width=pct+'%';
+      percent.textContent=pct+'% DAMAGE';
+
+      [...healthPips.children].forEach((pip,i)=>{
+        if(i<hits)pip.classList.add('off');
+      });
+
+      if(hits>=requiredHits){
+        gameDone=true;
+        stopBossTimers();
+        target.style.pointerEvents='none';
+
+        setTimeout(()=>{
+          finalBlast.classList.add('on');
+          sfx('unlock');
+          localStorage.setItem('sonicDay.stage1Complete','true');
+          localStorage.setItem('sonicDay.lastScreen','mission01');
+          doFlash();
+          setTimeout(()=>show(7),850);
+        },220);
+      }else{
+        setTimeout(randomizeTarget,180);
+      }
+    },190);
+  });
+
+  retryBoss.addEventListener('click',()=>{
+    buzz(25);
+    sfx('confirm');
+    resetBoss();
+  });
+
+
+  document.getElementById('revealMission').addEventListener('click',()=>{
+    setSceneMusic('sonic');
+    doFlash();sfx('unlock');show(8);
+  });
+})();
+</script>
+</body>
+</html>
